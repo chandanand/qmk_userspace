@@ -6,6 +6,9 @@
 #define TAPPING_TERM 250
 #define PERMISSIVE_HOLD
 #define CHORDAL_HOLD
+// A home-row mod or Space pressed within 150 ms of a letter is a tap, so fast
+// typing never triggers a hold. kanata.kbd mirrors this as flow-tap-term.
+#define FLOW_TAP_TERM 150
 
 #ifdef KEYBOARD_boardsource_unicorne
 #    undef STARTUP_SONG
