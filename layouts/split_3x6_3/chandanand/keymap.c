@@ -16,9 +16,9 @@ enum layer_names {
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [L_BASE] = LAYOUT_split_3x6_3(
-        KC_NO, KC_Q,         KC_W,         KC_F,         KC_P,         KC_B,                                      KC_J,           KC_L,         KC_U,         KC_Y,         KC_SCLN,      KC_NO,
-        KC_NO, LGUI_T(KC_A), LALT_T(KC_R), LCTL_T(KC_S), LSFT_T(KC_T), KC_G,                                      KC_M,           LSFT_T(KC_N), LCTL_T(KC_E), LALT_T(KC_I), LGUI_T(KC_O), KC_NO,
-        KC_NO, KC_Z,         KC_X,         KC_C,         KC_D,         KC_V,                                      KC_K,           KC_H,         KC_COMM,      KC_DOT,       KC_SLSH,      KC_NO,
+        KC_NO,   KC_Q,         KC_W,         KC_F,         KC_P,         KC_B,                                    KC_J,           KC_L,         KC_U,         KC_Y,         KC_SCLN,      KC_NO,
+        KC_HYPR, LGUI_T(KC_A), LALT_T(KC_R), LCTL_T(KC_S), LSFT_T(KC_T), KC_G,                                    KC_M,           LSFT_T(KC_N), LCTL_T(KC_E), LALT_T(KC_I), LGUI_T(KC_O), KC_HYPR,
+        KC_NO,   KC_Z,         KC_X,         KC_C,         KC_D,         KC_V,                                    KC_K,           KC_H,         KC_COMM,      KC_DOT,       KC_SLSH,      KC_NO,
                                                      LT(L_MEDIA, KC_ESC), LT(L_NAV, KC_BSPC), LT(L_MOUSE, KC_TAB), LT(L_SYM, KC_ENT), LT(L_NUM, KC_SPC), LT(L_FUN, KC_DEL)
     ),
 
