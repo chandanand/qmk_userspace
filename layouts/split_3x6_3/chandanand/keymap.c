@@ -1,5 +1,8 @@
 // Copyright 2026 Chandanand
 // SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The MacBook's built-in keyboard mirrors this layout through kanata, in
+// ~/git/dotfiles/kanata/kanata.kbd. Change both together.
 
 #include QMK_KEYBOARD_H
 
@@ -66,6 +69,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 };
 // clang-format on
+
+// Hyper+Period starts a sysdiagnose on macOS, which is easy to hit by accident
+// with Hyper on the outer home-row keys. Swallow the period while all four
+// modifiers are held.
+const key_override_t hyper_period_override = ko_make_basic(MOD_MASK_CSAG, KC_DOT, KC_NO);
+
+const key_override_t *key_overrides[] = {
+    &hyper_period_override,
+};
 
 #if defined(KEYBOARD_boardsource_unicorne) && defined(OLED_ENABLE)
 #    include "unicorne_oled.h"
