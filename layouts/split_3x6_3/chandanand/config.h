@@ -15,11 +15,10 @@
 #define USB_SUSPEND_WAKEUP_DELAY 200
 
 #ifdef KEYBOARD_boardsource_unicorne
-// The RP2040 has no VBUS pin here, so QMK already turns on SPLIT_USB_DETECT and
-// picks the USB half by waiting for the host. When the host is slow to answer,
-// both halves can start as the secondary; the watchdog reboots a secondary that
-// hears nothing from the primary, so it tries again.
-#    define SPLIT_WATCHDOG_ENABLE
+// Each half stores which side it is, so keymap.c can make the left half the
+// primary without waiting on the host. Set it once per half by flashing with
+// `-bl uf2-split-left` and `-bl uf2-split-right`; plain builds keep it.
+#    define EE_HANDS
 
 #    undef STARTUP_SONG
 #    define STARTUP_SONG SONG(COLEMAK_SOUND)

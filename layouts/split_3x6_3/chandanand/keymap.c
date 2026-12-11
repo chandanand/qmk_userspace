@@ -117,3 +117,27 @@ bool oled_task_user(void) {
     return false;
 }
 #endif
+
+#ifdef KEYBOARD_boardsource_unicorne
+#    include "usb_util.h"
+
+bool is_keyboard_left_impl(void);
+
+// The cable always goes in the left half. Stock QMK picks the primary by waiting
+// two seconds for the host, so a dock that restarts the keyboard while the Mac is
+// still booting leaves both halves secondary and the keyboard dead. Make the left
+// half the primary from its stored handedness instead (EE_HANDS in config.h).
+bool is_keyboard_master_impl(void) {
+    bool left = is_keyboard_left_impl();
+    if (!left) {
+        usb_disconnect();
+    }
+    return left;
+}
+
+// EE_CLR erases the stored handedness with everything else; put it back, or the
+// left half would boot as the right half and nothing would be primary.
+void eeconfig_init_user(void) {
+    eeconfig_update_handedness(is_keyboard_left());
+}
+#endif
