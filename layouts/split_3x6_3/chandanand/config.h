@@ -16,9 +16,18 @@
 
 #ifdef KEYBOARD_boardsource_unicorne
 // Each half stores which side it is, so keymap.c can make the left half the
-// primary without waiting on the host. Set it once per half by flashing with
-// `-bl uf2-split-left` and `-bl uf2-split-right`; plain builds keep it.
+// primary without waiting on the host. Flash each half with its own build,
+// `qmk flash -kb boardsource/unicorne -km chandanand -bl uf2-split-left` (or
+// -right), which rewrites the side on every boot. A plain build reads the stored
+// side, and a half whose side was wiped boots as the right half: dark and off USB
+// until reflashed through its BOOT and RESET buttons.
 #    define EE_HANDS
+
+// Holding the outer top key while plugging in opens the bootloader on either
+// half (top-left on the left, top-right on the right). Stock QMK only checks the
+// left half's key, which a half running as the right half cannot see.
+#    define BOOTMAGIC_ROW_RIGHT 4
+#    define BOOTMAGIC_COLUMN_RIGHT 0
 
 #    undef STARTUP_SONG
 #    define STARTUP_SONG SONG(COLEMAK_SOUND)

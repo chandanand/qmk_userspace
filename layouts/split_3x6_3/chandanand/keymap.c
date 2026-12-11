@@ -270,9 +270,15 @@ bool is_keyboard_master_impl(void) {
 }
 
 // EE_CLR erases the stored handedness with everything else; put it back, or the
-// left half would boot as the right half and nothing would be primary.
+// left half would boot as the right half and nothing would be primary. Only do
+// it once the side is known: at power-on this runs before QMK has read the side,
+// and writing then would store "right" on the left half.
+static bool side_known = false;
+
 void eeconfig_init_user(void) {
-    eeconfig_update_handedness(is_keyboard_left());
+    if (side_known) {
+        eeconfig_update_handedness(is_keyboard_left());
+    }
 }
 
 // Caps Word lives on the primary half; send it across so both halves light up.
@@ -285,6 +291,7 @@ static void caps_word_sync_handler(uint8_t in_len, const void *in_data, uint8_t 
 }
 
 void keyboard_post_init_user(void) {
+    side_known = true;
     transaction_register_rpc(USER_SYNC_CAPS_WORD, caps_word_sync_handler);
 }
 
