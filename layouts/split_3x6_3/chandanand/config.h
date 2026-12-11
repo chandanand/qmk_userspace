@@ -49,4 +49,13 @@
 #    define ENABLE_RGB_MATRIX_SOLID_SPLASH
 #    define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
 #    define SPLIT_TRANSPORT_MIRROR
+
+// Lighting turns off after 10 minutes without typing and while the computer
+// sleeps. The activity sync keeps the right half's idle timer in step.
+#    define RGB_MATRIX_TIMEOUT 600000
+#    define RGB_MATRIX_SLEEP
+#    define SPLIT_ACTIVITY_ENABLE
+
+// keymap.c sends Caps Word to the right half so its keys light up too.
+#    define SPLIT_TRANSACTION_IDS_USER USER_SYNC_CAPS_WORD
 #endif

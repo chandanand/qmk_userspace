@@ -140,4 +140,112 @@ bool is_keyboard_master_impl(void) {
 void eeconfig_init_user(void) {
     eeconfig_update_handedness(is_keyboard_left());
 }
+
+// Caps Word lives on the primary half; send it across so both halves light up.
+#    include "transactions.h"
+
+static bool caps_word_synced = false;
+
+static void caps_word_sync_handler(uint8_t in_len, const void *in_data, uint8_t out_len, void *out_data) {
+    caps_word_synced = *(const bool *)in_data;
+}
+
+void keyboard_post_init_user(void) {
+    transaction_register_rpc(USER_SYNC_CAPS_WORD, caps_word_sync_handler);
+}
+
+void housekeeping_task_user(void) {
+    if (!is_keyboard_master()) {
+        return;
+    }
+    static bool     last_sent = false;
+    static uint32_t last_sync = 0;
+    bool            on        = is_caps_word_on();
+    if (on != last_sent || timer_elapsed32(last_sync) > 500) {
+        if (transaction_rpc_send(USER_SYNC_CAPS_WORD, sizeof(on), &on)) {
+            last_sent = on;
+            last_sync = timer_read32();
+        }
+    }
+}
+
+static bool caps_word_lit(void) {
+    return is_keyboard_master() ? is_caps_word_on() : caps_word_synced;
+}
+
+#    ifdef RGB_MATRIX_ENABLE
+// One hue per layer, shown on the keys that do something there.
+static uint8_t layer_hue(uint8_t layer) {
+    switch (layer) {
+        case L_NAV:
+            return 128; // cyan
+        case L_MEDIA:
+            return 191; // purple
+        case L_MOUSE:
+            return 43; // yellow
+        case L_NUM:
+            return 85; // green
+        case L_FUN:
+            return 0; // red
+        default:
+            return 21; // orange, L_SYM
+    }
+}
+
+static void set_led_hsv(uint8_t index, uint8_t hue, uint8_t sat) {
+    rgb_t rgb = hsv_to_rgb((hsv_t){hue, sat, rgb_matrix_get_val()});
+    rgb_matrix_set_color(index, rgb.r, rgb.g, rgb.b);
+}
+
+// Off the base layer, light the keys that do something in the layer's colour
+// and darken the rest. On the base layer, Caps Word turns the letter keys white.
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t layer = get_highest_layer(layer_state);
+    if (layer != L_BASE) {
+        for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+            for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+                uint8_t index = g_led_config.matrix_co[row][col];
+                if (index < led_min || index >= led_max || index == NO_LED) {
+                    continue;
+                }
+                uint16_t keycode = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
+                if (keycode == KC_NO || keycode == KC_TRNS) {
+                    rgb_matrix_set_color(index, 0, 0, 0);
+                } else {
+                    set_led_hsv(index, layer_hue(layer), 255);
+                }
+            }
+        }
+    } else if (caps_word_lit()) {
+        for (uint8_t i = led_min; i < led_max; i++) {
+            if (HAS_FLAGS(g_led_config.flags[i], LED_FLAG_KEYLIGHT)) {
+                set_led_hsv(i, 0, 0);
+            }
+        }
+    }
+    return false;
+}
+#    endif
+
+#    ifdef POINTING_DEVICE_ENABLE
+// While the Mouse layer is held, the joystick scrolls instead of moving the
+// pointer. Larger divisors scroll more slowly.
+#        define JOYSTICK_SCROLL_DIVISOR 8.0f
+
+report_mouse_t pointing_device_task_user(report_mouse_t report) {
+    static float h = 0, v = 0;
+    if (!layer_state_is(L_MOUSE)) {
+        h = v = 0;
+        return report;
+    }
+    h += report.x / JOYSTICK_SCROLL_DIVISOR;
+    v -= report.y / JOYSTICK_SCROLL_DIVISOR;
+    report.h = (mouse_hv_report_t)h;
+    report.v = (mouse_hv_report_t)v;
+    h -= report.h;
+    v -= report.v;
+    report.x = report.y = 0;
+    return report;
+}
+#    endif
 #endif
