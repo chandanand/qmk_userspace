@@ -1,0 +1,83 @@
+layout: {qmk_keyboard: boardsource/unicorne, layout_name: LAYOUT_split_3x6_3}
+layers:
+  Base:
+  - ['', Q, W, F, P, B, J, L, U, Y, ;, '']
+  - - Hyper
+    - {t: A, h: ⌘}
+    - {t: R, h: ⌥}
+    - {t: S, h: ⌃}
+    - {t: T, h: ⇧}
+    - G
+    - M
+    - {t: N, h: ⇧}
+    - {t: E, h: ⌃}
+    - {t: I, h: ⌥}
+    - {t: O, h: ⌘}
+    - Hyper
+  - ['', Z, X, C, D, V, K, H, ',', ., /, '']
+  - - {t: ESC, h: Media}
+    - {t: BSPC, h: Nav}
+    - {t: TAB, h: Mouse}
+    - {t: ENT, h: Sym}
+    - {t: SPC, h: Num}
+    - {t: DEL, h: Fun}
+  Nav:
+  - ['', '', '', '', '', '', ⇧⌘Z, ⌘V, ⌘C, ⌘X, ⌘Z, '']
+  - ['', ⌘, ⌥, ⌃, ⇧, '', Caps Word, ←, ↓, ↑, →, '']
+  - ['', '', '', '', '', '', INS, HOME, PGDN, PGUP, END, '']
+  - - ''
+    - {type: held}
+    - ''
+    - ENT
+    - SPC
+    - DEL
+  Media:
+  - ['', '', '', '', '', '', RM TOGG, RM NEXT, RM HUEU, RM SATU, RM VALU, '']
+  - ['', ⌘, ⌥, ⌃, ⇧, '', '', MPRV, VOLD, VOLU, MNXT, '']
+  - ['', '', '', '', '', '', '', '', '', '', '', '']
+  - - {type: held}
+    - ''
+    - ''
+    - MSTP
+    - MPLY
+    - MUTE
+  Mouse:
+  - ['', '', '', '', '', '', ⇧⌘Z, ⌘V, ⌘C, ⌘X, ⌘Z, '']
+  - ['', ⌘, ⌥, ⌃, ⇧, '', '', MS LEFT, MS DOWN, MS UP, MS RGHT, '']
+  - ['', '', '', '', '', '', '', MS WHLL, MS WHLD, MS WHLU, MS WHLR, '']
+  - - ''
+    - ''
+    - {type: held}
+    - MS BTN2
+    - MS BTN1
+    - MS BTN3
+  Num:
+  - ['', '[', '7', '8', '9', ']', '', '', '', '', '', '']
+  - ['', '''', '4', '5', '6', '=', '', ⇧, ⌃, ⌥, ⌘, '']
+  - ['', '`', '1', '2', '3', \, '', '', '', '', '', '']
+  - - .
+    - '0'
+    - '-'
+    - ''
+    - {type: held}
+    - ''
+  Fun:
+  - [Boot, F12, F7, F8, F9, PSCR, '', '', '', '', '', '']
+  - ['', F11, F4, F5, F6, SCRL, '', ⇧, ⌃, ⌥, ⌘, '']
+  - [EEPROM clear, F10, F1, F2, F3, PAUS, '', '', '', '', '', '']
+  - - APP
+    - BSPC
+    - TAB
+    - ''
+    - ''
+    - {type: held}
+  Sym:
+  - ['', '{', '&', '*', (, '}', '', '', '', '', '', '']
+  - ['', '"', $, '%', ^, +, '', ⇧, ⌃, ⌥, ⌘, '']
+  - ['', '~', '!', '@', '#', '|', '', '', '', '', '', '']
+  - - (
+    - )
+    - _
+    - {type: held}
+    - ''
+    - ''

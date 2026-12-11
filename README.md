@@ -1,5 +1,12 @@
 # QMK Userspace
 
+## Keymap
+
+The shared Corne and Unicorne keymap in `layouts/split_3x6_3/chandanand`.
+Redraw it with `keymap-drawer/draw.sh` after changing `keymap.c`, and commit the result.
+
+![Keymap](keymap-drawer/keymap.svg)
+
 This is a template repository which allows for an external set of QMK keymaps to be defined and compiled. This is useful for users who want to maintain their own keymaps without having to fork the main QMK repository.
 
 ## Howto configure your build targets

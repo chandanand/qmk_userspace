@@ -1,0 +1,34 @@
+# keymap-drawer settings for keymap-drawer/draw.sh. Labels use macOS symbols.
+parse_config:
+  modifier_fn_map:
+    left_ctrl: ⌃
+    right_ctrl: ⌃
+    left_shift: ⇧
+    right_shift: ⇧
+    left_alt: ⌥
+    right_alt: ⌥
+    left_gui: ⌘
+    right_gui: ⌘
+    keycode_combiner: '{mods}{key}'
+    mod_combiner: '{mod_1}{mod_2}'
+  raw_binding_map:
+    KC_HYPR: Hyper
+    CW_TOGG: Caps Word
+    KC_LGUI: ⌘
+    KC_LALT: ⌥
+    KC_LCTL: ⌃
+    KC_LSFT: ⇧
+    LGUI_T(KC_A): {t: A, h: ⌘}
+    LALT_T(KC_R): {t: R, h: ⌥}
+    LCTL_T(KC_S): {t: S, h: ⌃}
+    LSFT_T(KC_T): {t: T, h: ⇧}
+    LSFT_T(KC_N): {t: N, h: ⇧}
+    LCTL_T(KC_E): {t: E, h: ⌃}
+    LALT_T(KC_I): {t: I, h: ⌥}
+    LGUI_T(KC_O): {t: O, h: ⌘}
+    KC_LEFT: ←
+    KC_DOWN: ↓
+    KC_UP: ↑
+    KC_RGHT: →
+    QK_BOOT: Boot
+    EE_CLR: EEPROM clear
