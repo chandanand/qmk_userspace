@@ -80,39 +80,173 @@ const key_override_t *key_overrides[] = {
 };
 
 #if defined(KEYBOARD_boardsource_unicorne) && defined(OLED_ENABLE)
-#    include "unicorne_oled.h"
+// The screen is on the left half only (the right half has the joystick). It is
+// 21 characters by 4 lines: a status view on the base layer, a cheat sheet of
+// the held layer's 5x3 block, and a lighting readout after any RGB key.
 
-static void render_layer_state_user(void) {
-    switch (get_highest_layer(layer_state)) {
-        case L_BASE:
-            oled_write_raw_P(layer0_img, sizeof(layer0_img));
-            break;
-        case L_NAV:
-            oled_write_raw_P(layer1_img, sizeof(layer1_img));
-            break;
-        case L_MEDIA:
-            oled_write_raw_P(layer2_img, sizeof(layer2_img));
-            break;
-        case L_MOUSE:
-            oled_write_raw_P(layer3_img, sizeof(layer3_img));
-            break;
-        case L_NUM:
-            oled_write_raw_P(layer4_img, sizeof(layer4_img));
-            break;
-        case L_FUN:
-            oled_write_raw_P(layer5_img, sizeof(layer5_img));
-            break;
-        case L_SYM:
-            oled_write_raw_P(layer6_img, sizeof(layer6_img));
-            break;
+// Arrows in QMK's OLED font.
+#    define AR_UP "\x18"
+#    define AR_DN "\x19"
+#    define AR_RT "\x1a"
+#    define AR_LT "\x1b"
+
+typedef struct {
+    const char *title; // drawn inverted
+    const char *thumbs; // after the title: the layer's thumb keys
+    const char *cells[3][5];
+} cheat_sheet_t;
+
+// clang-format off
+static const cheat_sheet_t cheat_sheets[] = {
+    [L_NAV] = {" NAV ", "", {
+        {"RDO", "PST", "CPY", "CUT", "UND"},
+        {" CW", " " AR_LT " ", " " AR_DN " ", " " AR_UP " ", " " AR_RT " "},
+        {"INS", "HOM", "PgD", "PgU", "END"}}},
+    [L_MEDIA] = {" MEDIA ", " STP PLY MUT", {
+        {"RGB", "FX ", "HUE", "SAT", "BRI"},
+        {"   ", "PRV", "VL-", "VL+", "NXT"},
+        {"   ", "   ", "   ", "   ", "   "}}},
+    [L_MOUSE] = {" MOUSE ", " clk R L M", {
+        {"RDO", "PST", "CPY", "CUT", "UND"},
+        {"   ", " " AR_LT " ", " " AR_DN " ", " " AR_UP " ", " " AR_RT " "},
+        {"   ", "s" AR_LT " ", "s" AR_DN " ", "s" AR_UP " ", "s" AR_RT " "}}},
+    [L_NUM] = {" NUM ", "  thumb . 0 -", {
+        {" [ ", " 7 ", " 8 ", " 9 ", " ] "},
+        {" ' ", " 4 ", " 5 ", " 6 ", " = "},
+        {" ` ", " 1 ", " 2 ", " 3 ", " \\ "}}},
+    [L_FUN] = {" FUN ", "  App BSp Tab", {
+        {"F12", " F7", " F8", " F9", "PSc"},
+        {"F11", " F4", " F5", " F6", "ScL"},
+        {"F10", " F1", " F2", " F3", "Pau"}}},
+    [L_SYM] = {" SYM ", "  thumb ( ) _", {
+        {" { ", " & ", " * ", " ( ", " } "},
+        {" \" ", " $ ", " % ", " ^ ", " + "},
+        {" ~ ", " ! ", " @ ", " # ", " | "}}},
+};
+// clang-format on
+
+static void render_cheat_sheet(const cheat_sheet_t *sheet) {
+    oled_set_cursor(0, 0);
+    oled_write(sheet->title, true);
+    oled_write_ln(sheet->thumbs, false);
+    for (uint8_t row = 0; row < 3; row++) {
+        oled_set_cursor(0, row + 1);
+        for (uint8_t col = 0; col < 5; col++) {
+            oled_write(" ", false);
+            oled_write(sheet->cells[row][col], false);
+        }
     }
 }
 
+static void render_status(void) {
+    uint8_t mods = get_mods() | get_oneshot_mods();
+    oled_set_cursor(0, 0);
+    oled_write(" BASE ", true);
+    oled_write_ln("", false);
+    if (is_caps_word_on()) {
+        oled_set_cursor(15, 0);
+        oled_write(" CAPS ", true);
+    }
+    oled_set_cursor(0, 1);
+    oled_write_ln("", false);
+    oled_write("  ", false);
+    oled_write("CMD", mods & MOD_MASK_GUI);
+    oled_write("  ", false);
+    oled_write("OPT", mods & MOD_MASK_ALT);
+    oled_write("  ", false);
+    oled_write("CTL", mods & MOD_MASK_CTRL);
+    oled_write("  ", false);
+    oled_write("SFT", mods & MOD_MASK_SHIFT);
+    oled_write_ln("", false);
+    oled_write_ln("", false);
+}
+
+#    ifdef RGB_MATRIX_ENABLE
+#        define RGB_READOUT_MS 3000
+
+static uint16_t rgb_readout_timer = 0;
+static bool     rgb_readout_on    = false;
+
+static const char *rgb_effect_name(uint8_t mode) {
+    switch (mode) {
+        case RGB_MATRIX_SOLID_COLOR:                return "SOLID";
+        case RGB_MATRIX_ALPHAS_MODS:                return "ALPHAS+MODS";
+        case RGB_MATRIX_GRADIENT_UP_DOWN:           return "GRADIENT V";
+        case RGB_MATRIX_GRADIENT_LEFT_RIGHT:        return "GRADIENT H";
+        case RGB_MATRIX_BREATHING:                  return "BREATHING";
+        case RGB_MATRIX_BAND_SAT:                   return "BAND SAT";
+        case RGB_MATRIX_BAND_VAL:                   return "BAND VAL";
+        case RGB_MATRIX_SOLID_REACTIVE_SIMPLE:      return "REACT SIMPLE";
+        case RGB_MATRIX_SOLID_REACTIVE:             return "REACTIVE";
+        case RGB_MATRIX_SOLID_REACTIVE_WIDE:        return "REACT WIDE";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE:   return "REACT MWIDE";
+        case RGB_MATRIX_SOLID_REACTIVE_CROSS:       return "REACT CROSS";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTICROSS:  return "REACT MCROSS";
+        case RGB_MATRIX_SOLID_REACTIVE_NEXUS:       return "REACT NEXUS";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS:  return "REACT MNEXUS";
+        case RGB_MATRIX_SPLASH:                     return "SPLASH";
+        case RGB_MATRIX_MULTISPLASH:                return "MULTISPLASH";
+        case RGB_MATRIX_SOLID_SPLASH:               return "SOLID SPLASH";
+        case RGB_MATRIX_SOLID_MULTISPLASH:          return "SOLID MSPLASH";
+        default:                                    return "EFFECT";
+    }
+}
+
+static void render_bar(uint8_t line, const char *label, uint8_t value) {
+    oled_set_cursor(0, line);
+    oled_write(label, false);
+    oled_write_ln("", false);
+    // Text covers 21 x 6 = 126 pixels; stay inside them so other views erase the bar.
+    const uint8_t x0 = 24, width = 102, y0 = line * 8 + 1;
+    uint8_t       filled = (uint16_t)(width - 2) * value / 255;
+    for (uint8_t x = 0; x < width; x++) {
+        for (uint8_t y = 0; y < 6; y++) {
+            bool edge = x == 0 || x == width - 1 || y == 0 || y == 5;
+            oled_write_pixel(x0 + x, y0 + y, edge || x <= filled);
+        }
+    }
+}
+
+static void render_rgb_readout(void) {
+    char count[8];
+    snprintf(count, sizeof(count), "%2u/%u", rgb_matrix_get_mode(), RGB_MATRIX_EFFECT_MAX - 1);
+    oled_set_cursor(0, 0);
+    oled_write(" ", true);
+    oled_write(rgb_matrix_is_enabled() ? rgb_effect_name(rgb_matrix_get_mode()) : "LIGHTS OFF", true);
+    oled_write(" ", true);
+    oled_write_ln("", false);
+    oled_set_cursor(21 - strlen(count), 0);
+    oled_write(count, false);
+    render_bar(1, "HUE", rgb_matrix_get_hue());
+    render_bar(2, "SAT", rgb_matrix_get_sat());
+    render_bar(3, "VAL", rgb_matrix_get_val() * 255 / RGB_MATRIX_MAXIMUM_BRIGHTNESS);
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (IS_RGB_MATRIX_KEYCODE(keycode)) {
+        rgb_readout_timer = timer_read();
+        rgb_readout_on    = true;
+    }
+    return true;
+}
+#    endif
+
 bool oled_task_user(void) {
-    if (is_keyboard_master()) {
-        render_layer_state_user();
+    if (!is_keyboard_master()) {
+        return false;
+    }
+#    ifdef RGB_MATRIX_ENABLE
+    if (rgb_readout_on && timer_elapsed(rgb_readout_timer) < RGB_READOUT_MS) {
+        render_rgb_readout();
+        return false;
+    }
+    rgb_readout_on = false;
+#    endif
+    uint8_t layer = get_highest_layer(layer_state);
+    if (layer != L_BASE && layer < ARRAY_SIZE(cheat_sheets)) {
+        render_cheat_sheet(&cheat_sheets[layer]);
     } else {
-        oled_write_raw_P(bs_logo_img, sizeof(bs_logo_img));
+        render_status();
     }
     return false;
 }
