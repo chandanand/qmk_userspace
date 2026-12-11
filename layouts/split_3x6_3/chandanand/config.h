@@ -32,4 +32,21 @@
 #    define ANALOG_JOYSTICK_SPEED_REGULATOR 10
 #    define SPLIT_POINTING_ENABLE
 #    define POINTING_DEVICE_RIGHT
+
+// Lighting effects that react to keypresses, on top of the board's own six.
+// The mirror sends the left half's keypresses to the right half, so ripples
+// cross the gap between the halves.
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
+#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
+#    define ENABLE_RGB_MATRIX_SPLASH
+#    define ENABLE_RGB_MATRIX_MULTISPLASH
+#    define ENABLE_RGB_MATRIX_SOLID_SPLASH
+#    define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
+#    define SPLIT_TRANSPORT_MIRROR
 #endif
