@@ -3,7 +3,8 @@
 ## Keymap
 
 The shared Corne and Unicorne keymap in `layouts/split_3x6_3/chandanand`.
-Redraw it with `keymap-drawer/draw.sh` after changing `keymap.c`, and commit the result.
+The Draw keymap workflow redraws it and commits the result whenever `keymap.c` changes on main, so pull after pushing a keymap change.
+To preview a drawing locally, run `keymap-drawer/draw.sh`.
 
 ![Keymap](keymap-drawer/keymap.svg)
 

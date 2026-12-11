@@ -1,0 +1,53 @@
+name: Draw keymap
+
+# Redraws keymap-drawer/keymap.svg whenever the keymap or the drawing settings
+# change on main, and commits the result. Commits pushed with GITHUB_TOKEN do
+# not trigger workflows, so the drawing commit does not start another run.
+on:
+  push:
+    branches: [main]
+    paths:
+      - layouts/split_3x6_3/chandanand/keymap.c
+      - keymap-drawer/config.yaml
+      - keymap-drawer/draw.sh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draw-keymap
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install qmk and keymap-drawer
+        run: |
+          pipx install qmk
+          pipx install keymap-drawer
+
+      # qmk c2json reads the keyboard definitions from a firmware tree.
+      - name: Fetch qmk_firmware
+        run: |
+          git clone --quiet --depth 1 https://github.com/qmk/qmk_firmware.git "$RUNNER_TEMP/qmk_firmware"
+          qmk config user.qmk_home="$RUNNER_TEMP/qmk_firmware" user.overlay_dir="$GITHUB_WORKSPACE"
+
+      - name: Draw
+        run: keymap-drawer/draw.sh
+
+      - name: Commit the drawing if it changed
+        run: |
+          if git diff --quiet -- keymap-drawer; then
+            echo "drawing is current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add keymap-drawer
+          git commit -m "Redraw the keymap"
+          git pull --rebase
+          git push
