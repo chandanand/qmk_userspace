@@ -10,7 +10,17 @@
 // typing never triggers a hold. kanata.kbd mirrors this as flow-tap-term.
 #define FLOW_TAP_TERM 150
 
+// After a wakeup key, give hubs and the host time to settle before scanning
+// again, so the keyboard comes back cleanly from sleep and host resets.
+#define USB_SUSPEND_WAKEUP_DELAY 200
+
 #ifdef KEYBOARD_boardsource_unicorne
+// The RP2040 has no VBUS pin here, so QMK already turns on SPLIT_USB_DETECT and
+// picks the USB half by waiting for the host. When the host is slow to answer,
+// both halves can start as the secondary; the watchdog reboots a secondary that
+// hears nothing from the primary, so it tries again.
+#    define SPLIT_WATCHDOG_ENABLE
+
 #    undef STARTUP_SONG
 #    define STARTUP_SONG SONG(COLEMAK_SOUND)
 
