@@ -79,12 +79,6 @@ const key_override_t *key_overrides[] = {
     &hyper_period_override,
 };
 
-// Only the home-row mods settle as held when another key goes down; Chordal
-// Hold still makes a same-hand key a letter. See config.h.
-bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    return IS_QK_MOD_TAP(keycode);
-}
-
 #if defined(KEYBOARD_boardsource_unicorne) && defined(OLED_ENABLE)
 // The screen is on the left half only (the right half has the joystick). It is
 // 21 characters by 4 lines: a status view on the base layer, a cheat sheet of

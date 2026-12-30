@@ -4,12 +4,10 @@
 #pragma once
 
 #define TAPPING_TERM 200
+// A hold needs the other key released inside it. Settling on the other key's
+// press instead (HOLD_ON_OTHER_KEY_PRESS) sent stray Command shortcuts while
+// typing, so it stays off.
 #define PERMISSIVE_HOLD
-// Home-row mods turn on as soon as a key on the other hand goes down, so
-// shortcuts never wait for that key's release. keymap.c limits this to the
-// mod-taps; the thumb layer keys keep Permissive Hold, so rolling off Space
-// into the next word never selects a layer.
-#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
 #define CHORDAL_HOLD
 // A home-row mod or Space pressed within 150 ms of a letter is a tap, so fast
 // typing never triggers a hold. kanata.kbd mirrors this as flow-tap-term.
